@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>caradapolaroid_</title>
+  <link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Caveat:wght@400;600;700&family=Playfair+Display:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #f5efe0;
+      --warm-white: #faf6ed;
+      --brown: #3b2a1a;
+      --rust: #b5451b;
+      --tan: #c9a87c;
+      --dark-tan: #8a6840;
+      --shadow: rgba(59, 42, 26, 0.18);
+      --grain-opacity: 0.045;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: #f0e6d0;
+      background-image:
+        repeating-linear-gradient(
+          135deg,
+          transparent,
+          transparent 18px,
+          rgba(139, 100, 60, 0.04) 18px,
+          rgba(139, 100, 60, 0.04) 19px
+        ),
+        repeating-linear-gradient(
+          45deg,
+          transparent,
+          transparent 18px,
+          rgba(180, 140, 90, 0.03) 18px,
+          rgba(180, 140, 90, 0.03) 19px
+        ),
+        radial-gradient(ellipse at 20% 30%, rgba(200,160,100,0.08) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 70%, rgba(160,120,70,0.07) 0%, transparent 55%),
+        radial-gradient(ellipse at 55% 10%, rgba(210,175,120,0.06) 0%, transparent 50%);
+      color: var(--brown);
+      font-family: 'Special Elite', cursive;
+      overflow-x: hidden;
+      cursor: crosshair;
+    }
+
+    /* ── GRAIN OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      opacity: var(--grain-opacity);
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.2rem 3rem;
+      background: rgba(240, 230, 208, 0.9);
+      backdrop-filter: blur(6px);
+      border-bottom: 1.5px solid var(--tan);
+    }
+
+    .nav-logo {
+      font-family: 'Caveat', cursive;
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--brown);
+      text-decoration: none;
+      letter-spacing: -0.5px;
+    }
+
+    .nav-logo span { color: var(--rust); }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 2.5rem;
+    }
+
+    nav ul a {
+      text-decoration: none;
+      color: var(--dark-tan);
+      font-size: 0.85rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+
+    nav ul a:hover { color: var(--rust); }
+
+    /* ── HERO ── */
+    #hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 6rem 2rem 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-bg-text {
+      position: absolute;
+      font-family: 'Caveat', cursive;
+      font-size: clamp(8rem, 20vw, 18rem);
+      font-weight: 700;
+      color: rgba(180, 140, 100, 0.07);
+      white-space: nowrap;
+      user-select: none;
+      pointer-events: none;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%) rotate(-8deg);
+    }
+
+    .hero-film-strip {
+      position: absolute;
+      top: 0; left: -10px;
+      width: 48px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      opacity: 0.12;
+    }
+
+    .film-hole {
+      width: 28px;
+      height: 20px;
+      background: var(--brown);
+      border-radius: 3px;
+      margin: 6px auto;
+      flex-shrink: 0;
+    }
+
+    .hero-polaroid {
+      position: relative;
+      background: #fff;
+      padding: 14px 14px 48px;
+      box-shadow: 4px 6px 24px var(--shadow), 0 0 0 1px rgba(0,0,0,0.06);
+      transform: rotate(-2deg);
+      margin-bottom: 2.5rem;
+      animation: floatPolaroid 5s ease-in-out infinite;
+      max-width: 280px;
+    }
+
+    @keyframes floatPolaroid {
+      0%, 100% { transform: rotate(-2deg) translateY(0); }
+      50%       { transform: rotate(-2deg) translateY(-10px); }
+    }
+
+    .hero-polaroid img {
+      width: 100%;
+      aspect-ratio: 1/1;
+      object-fit: cover;
+      display: block;
+      filter: sepia(0.2) contrast(1.05);
+    }
+
+    .hero-polaroid .caption {
+      font-family: 'Caveat', cursive;
+      font-size: 1.1rem;
+      color: #555;
+      text-align: center;
+      margin-top: 10px;
+    }
+
+    .tape {
+      position: absolute;
+      background: rgba(230, 200, 140, 0.55);
+      border: 1px solid rgba(180,150,80,0.3);
+      width: 70px; height: 22px;
+      top: -10px; left: 50%; transform: translateX(-50%) rotate(-1deg);
+    }
+
+    .hero-title {
+      font-family: 'Caveat', cursive;
+      font-size: clamp(2.8rem, 7vw, 5rem);
+      font-weight: 700;
+      line-height: 1;
+      color: var(--brown);
+      margin-bottom: 0.5rem;
+    }
+
+    .hero-title span { color: var(--rust); }
+
+    .hero-subtitle {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 1.1rem;
+      color: var(--dark-tan);
+      margin-bottom: 2rem;
+      letter-spacing: 0.5px;
+    }
+
+    /* ── INSTAGRAM BADGE ── */
+    .insta-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      background: var(--brown);
+      color: var(--cream);
+      padding: 0.7rem 1.5rem;
+      border-radius: 2px;
+      text-decoration: none;
+      font-size: 0.95rem;
+      letter-spacing: 1px;
+      transition: background 0.2s, transform 0.2s;
+      box-shadow: 3px 3px 0 var(--rust);
+      margin-bottom: 0.8rem;
+    }
+
+    .insta-badge:hover {
+      background: var(--rust);
+      transform: translate(-2px, -2px);
+      box-shadow: 5px 5px 0 var(--brown);
+    }
+
+    .insta-badge svg { width: 20px; height: 20px; fill: currentColor; }
+
+    .hero-scroll-hint {
+      position: absolute;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: 'Caveat', cursive;
+      font-size: 0.9rem;
+      color: var(--tan);
+      animation: bounce 2s infinite;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50%       { transform: translateX(-50%) translateY(8px); }
+    }
+
+    /* ── SECTION BASE ── */
+    section { padding: 6rem 2rem; }
+
+    .section-label {
+      font-size: 0.75rem;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--rust);
+      margin-bottom: 0.5rem;
+      display: block;
+    }
+
+    .section-title {
+      font-family: 'Caveat', cursive;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 700;
+      color: var(--brown);
+      margin-bottom: 2.5rem;
+      line-height: 1.1;
+    }
+
+    /* ── SOBRE ── */
+    #sobre {
+      background: rgba(250, 246, 237, 0.6);
+      border-top: 1.5px solid var(--tan);
+      border-bottom: 1.5px solid var(--tan);
+    }
+
+    .sobre-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+      align-items: center;
+    }
+
+    .sobre-polaroid-stack {
+      position: relative;
+      height: 320px;
+    }
+
+    .sobre-polaroid-stack .pol {
+      position: absolute;
+      background: #fff;
+      padding: 12px 12px 44px;
+      box-shadow: 3px 5px 20px var(--shadow);
+      width: 200px;
+    }
+
+    .sobre-polaroid-stack .pol img {
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: cover;
+      filter: sepia(0.25) contrast(1.05);
+    }
+
+    .sobre-polaroid-stack .pol .caption {
+      font-family: 'Caveat', cursive;
+      font-size: 0.95rem;
+      color: #777;
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    .pol-1 { transform: rotate(-6deg); top: 20px; left: 0; }
+    .pol-2 { transform: rotate(3deg);  top: 60px; left: 80px; z-index: 2; }
+    .pol-3 { transform: rotate(-1deg); top: 10px; left: 160px; }
+
+    .sobre-text p {
+      font-size: 1rem;
+      line-height: 1.9;
+      color: var(--dark-tan);
+      margin-bottom: 1rem;
+    }
+
+    .sobre-text p strong { color: var(--brown); }
+
+    /* ── GALERIA ── */
+    #galeria { background: transparent; }
+
+    .galeria-inner { max-width: 1100px; margin: 0 auto; }
+
+    .galeria-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 2.5rem;
+    }
+
+    .foto-card {
+      background: #fff;
+      padding: 12px 12px 44px;
+      box-shadow: 3px 5px 20px var(--shadow);
+      transition: transform 0.3s, box-shadow 0.3s;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .foto-card:nth-child(odd)  { transform: rotate(-1.5deg); }
+    .foto-card:nth-child(even) { transform: rotate(1.2deg);  }
+    .foto-card:nth-child(3n)   { transform: rotate(-0.5deg); }
+
+    .foto-card:hover {
+      transform: rotate(0deg) scale(1.04) translateY(-6px) !important;
+      box-shadow: 6px 12px 36px rgba(59,42,26,0.22);
+      z-index: 10;
+    }
+
+    .foto-card img {
+      width: 100%;
+      aspect-ratio: 1/1;
+      object-fit: cover;
+      display: block;
+      filter: sepia(0.15) contrast(1.08) brightness(0.97);
+    }
+
+    .foto-card .foto-caption {
+      font-family: 'Caveat', cursive;
+      font-size: 1rem;
+      color: #666;
+      text-align: center;
+      margin-top: 10px;
+      padding: 0 4px;
+    }
+
+    .foto-card .foto-stamp {
+      position: absolute;
+      bottom: 10px; right: 12px;
+      font-size: 0.65rem;
+      letter-spacing: 1px;
+      color: #bbb;
+      text-transform: uppercase;
+    }
+
+    /* ── EFEITO REVELAÇÃO ── */
+    .foto-card .reveal-overlay {
+      position: absolute;
+      inset: 12px 12px 44px 12px;
+      background: #d4c5a9;
+      z-index: 2;
+      transition: transform 0.9s cubic-bezier(0.77, 0, 0.18, 1);
+      transform-origin: top;
+    }
+
+    .foto-card:hover .reveal-overlay {
+      transform: scaleY(0);
+    }
+
+    .foto-card .reveal-flash {
+      position: absolute;
+      inset: 12px 12px 44px 12px;
+      background: white;
+      z-index: 3;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .foto-card:hover .reveal-flash {
+      animation: flashReveal 0.5s ease forwards;
+    }
+
+    @keyframes flashReveal {
+      0%   { opacity: 0.8; }
+      100% { opacity: 0; }
+    }
+
+    .foto-card .reveal-label {
+      position: absolute;
+      inset: 12px 12px 44px 12px;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Caveat', cursive;
+      font-size: 1rem;
+      color: #8a6840;
+      letter-spacing: 2px;
+      opacity: 1;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+
+    .foto-card:hover .reveal-label {
+      opacity: 0;
+    }
+
+    /* ── PREÇOS ── */
+    #precos {
+      background: rgba(250, 246, 237, 0.6);
+      border-top: 1.5px solid var(--tan);
+      border-bottom: 1.5px solid var(--tan);
+    }
+
+    .precos-inner { max-width: 900px; margin: 0 auto; }
+
+    .precos-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 2rem;
+      margin-top: 1rem;
+    }
+
+    .preco-card {
+      border: 2px solid var(--tan);
+      padding: 2rem 1.5rem;
+      position: relative;
+      background: rgba(245, 239, 224, 0.8);
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .preco-card:hover {
+      border-color: var(--rust);
+      transform: translateY(-4px);
+    }
+
+    .preco-card.destaque {
+      border-color: var(--rust);
+      background: #fff;
+    }
+
+    .preco-card.destaque::before {
+      content: '★ MAIS PEDIDO';
+      position: absolute;
+      top: -12px; left: 50%; transform: translateX(-50%);
+      background: var(--rust);
+      color: var(--cream);
+      font-size: 0.65rem;
+      letter-spacing: 2px;
+      padding: 3px 12px;
+    }
+
+    .preco-nome {
+      font-family: 'Caveat', cursive;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--brown);
+      margin-bottom: 0.4rem;
+    }
+
+    .preco-valor {
+      font-size: 2rem;
+      color: var(--rust);
+      font-family: 'Caveat', cursive;
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+
+    .preco-desc {
+      font-size: 0.85rem;
+      color: var(--dark-tan);
+      line-height: 1.8;
+    }
+
+    /* ── CONTATO ── */
+    #contato { background: transparent; }
+
+    .contato-inner {
+      max-width: 700px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .contato-inner p {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 1.1rem;
+      color: var(--dark-tan);
+      margin-bottom: 3rem;
+      line-height: 1.8;
+    }
+
+    .contato-btns {
+      display: flex;
+      gap: 1.2rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-contato {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.9rem 2rem;
+      text-decoration: none;
+      font-size: 0.85rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      transition: all 0.2s;
+      font-family: 'Special Elite', cursive;
+    }
+
+    .btn-wpp {
+      background: var(--brown);
+      color: var(--cream);
+      box-shadow: 4px 4px 0 var(--rust);
+    }
+
+    .btn-wpp:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 var(--rust);
+    }
+
+    .btn-insta {
+      background: transparent;
+      color: var(--brown);
+      border: 2px solid var(--brown);
+      box-shadow: 4px 4px 0 var(--tan);
+    }
+
+    .btn-insta:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 var(--tan);
+    }
+
+    .btn-contato svg { width: 18px; height: 18px; fill: currentColor; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--brown);
+      color: var(--tan);
+      text-align: center;
+      padding: 2.5rem 2rem;
+      font-size: 0.8rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    footer span { color: var(--rust); }
+
+    /* ── DIVIDER ── */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      max-width: 200px;
+      margin: 0 auto 3rem;
+    }
+
+    .divider-line { flex: 1; height: 1px; background: var(--tan); }
+    .divider-icon { color: var(--rust); font-size: 1rem; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 700px) {
+      nav { padding: 1rem 1.5rem; }
+      nav ul { gap: 1.2rem; }
+      .sobre-inner { grid-template-columns: 1fr; }
+      .sobre-polaroid-stack { height: 220px; margin-bottom: 2rem; }
+      .pol-1 { left: 0; }
+      .pol-2 { left: 60px; }
+      .pol-3 { left: 120px; }
+    }
+
+    /* ── FADE IN ON SCROLL ── */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .fade-in.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a class="nav-logo" href="#hero">cara<span>da</span>polaroid_</a>
+    <ul>
+      <li><a href="#sobre">Sobre</a></li>
+      <li><a href="#galeria">Galeria</a></li>
+      <li><a href="#precos">Preços</a></li>
+      <li><a href="#contato">Contato</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero-bg-text">polaroid</div>
+
+    <div class="hero-film-strip">
+      <div class="film-hole"></div><div class="film-hole"></div>
+      <div class="film-hole"></div><div class="film-hole"></div>
+      <div class="film-hole"></div><div class="film-hole"></div>
+      <div class="film-hole"></div><div class="film-hole"></div>
+      <div class="film-hole"></div><div class="film-hole"></div>
+      <div class="film-hole"></div><div class="film-hole"></div>
+      <div class="film-hole"></div><div class="film-hole"></div>
+      <div class="film-hole"></div><div class="film-hole"></div>
+    </div>
+
+    <div class="hero-polaroid">
+      <div class="tape"></div>
+      <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&h=400&fit=crop" alt="foto polaroid exemplo" />
+      <div class="caption">um clique, uma memória ✦</div>
+    </div>
+
+    <h1 class="hero-title">cara<span>da</span>polaroid_</h1>
+    <p class="hero-subtitle">fotografias impressas, memórias que ficam</p>
+
+    <a class="insta-badge" href="https://instagram.com/caradapolaroid_" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+      @caradapolaroid_
+    </a>
+
+    <div class="hero-scroll-hint">
+      <span>role pra baixo</span>
+      <span>↓</span>
+    </div>
+  </section>
+
+  <!-- SOBRE -->
+  <section id="sobre">
+    <div class="sobre-inner">
+      <div class="sobre-polaroid-stack fade-in">
+        <div class="pol pol-1">
+          <img src="https://images.unsplash.com/photo-1452421822248-d4c2b47f0c81?w=300&h=300&fit=crop" alt="polaroid" />
+          <div class="caption">memória</div>
+        </div>
+        <div class="pol pol-2">
+          <img src="https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?w=300&h=300&fit=crop" alt="polaroid" />
+          <div class="caption">instante</div>
+        </div>
+        <div class="pol pol-3">
+          <img src="https://images.unsplash.com/photo-1518105779142-d975f22f1b0a?w=300&h=300&fit=crop" alt="polaroid" />
+          <div class="caption">saudade</div>
+        </div>
+      </div>
+
+      <div class="sobre-text fade-in">
+        <span class="section-label">✦ sobre mim</span>
+        <h2 class="section-title">a história por<br/>trás da câmera</h2>
+        <p>
+          Tudo começou com uma ideia simples de um amigo — <strong>"e se você vendesse fotos polaroid?"</strong>
+          Na época nem imaginava que aquilo ia mudar tanto a minha vida.
+        </p>
+        <p>
+          Cada cliente que comprou uma foto foi me dando um motivo a mais pra continuar.
+          Ver alguém segurar aquela foto na mão, esperar revelar e sorrir —
+          isso foi me <strong>prendendo cada vez mais nesse mundo</strong>.
+        </p>
+        <p>
+          Hoje sou completamente apaixonado pela polaroid. Não é só um negócio,
+          é uma forma de <strong>transformar momentos em memórias que você pode tocar.</strong> 📸
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- GALERIA -->
+  <section id="galeria">
+    <div class="galeria-inner">
+      <div style="text-align:center">
+        <span class="section-label">✦ portfólio</span>
+        <h2 class="section-title">galeria de fotos</h2>
+      </div>
+
+      <div class="galeria-grid">
+        <!-- Troque os src pelas suas fotos reais! -->
+        <div class="foto-card fade-in">
+          <div class="reveal-overlay"></div>
+          <div class="reveal-flash"></div>
+          <div class="reveal-label">revelando... ✦</div>
+          <img src="https://images.unsplash.com/photo-1519904981063-b0cf448d479e?w=400&h=400&fit=crop" alt="foto polaroid" />
+          <div class="foto-caption">pôr do sol ✦</div>
+          <div class="foto-stamp">2025</div>
+        </div>
+
+        <div class="foto-card fade-in">
+          <div class="reveal-overlay"></div>
+          <div class="reveal-flash"></div>
+          <div class="reveal-label">revelando... ✦</div>
+          <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&h=400&fit=crop" alt="foto polaroid" />
+          <div class="foto-caption">nas alturas</div>
+          <div class="foto-stamp">2025</div>
+        </div>
+
+        <div class="foto-card fade-in">
+          <div class="reveal-overlay"></div>
+          <div class="reveal-flash"></div>
+          <div class="reveal-label">revelando... ✦</div>
+          <img src="https://images.unsplash.com/photo-1504701954957-2010ec3bcec1?w=400&h=400&fit=crop" alt="foto polaroid" />
+          <div class="foto-caption">detalhe ✦</div>
+          <div class="foto-stamp">2024</div>
+        </div>
+
+        <div class="foto-card fade-in">
+          <div class="reveal-overlay"></div>
+          <div class="reveal-flash"></div>
+          <div class="reveal-label">revelando... ✦</div>
+          <img src="https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?w=400&h=400&fit=crop" alt="foto polaroid" />
+          <div class="foto-caption">caminho</div>
+          <div class="foto-stamp">2024</div>
+        </div>
+
+        <div class="foto-card fade-in">
+          <div class="reveal-overlay"></div>
+          <div class="reveal-flash"></div>
+          <div class="reveal-label">revelando... ✦</div>
+          <img src="https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?w=400&h=400&fit=crop" alt="foto polaroid" />
+          <div class="foto-caption">natureza ✦</div>
+          <div class="foto-stamp">2025</div>
+        </div>
+
+        <div class="foto-card fade-in">
+          <div class="reveal-overlay"></div>
+          <div class="reveal-flash"></div>
+          <div class="reveal-label">revelando... ✦</div>
+          <img src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=400&h=400&fit=crop" alt="foto polaroid" />
+          <div class="foto-caption">reflexo</div>
+          <div class="foto-stamp">2025</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PREÇOS -->
+  <section id="precos">
+    <div class="precos-inner">
+      <span class="section-label">✦ tabela</span>
+      <h2 class="section-title">como encomendar</h2>
+
+      <div class="precos-grid">
+        <div class="preco-card fade-in">
+          <div class="preco-nome">Mini Pack</div>
+          <div class="preco-valor">R$ 79,90</div>
+          <div class="preco-desc">
+            • 5 fotos polaroid<br/>
+            • Ideal pra presentear<br/>
+            • Entrega presencial<br/>
+            • Revelação na hora
+          </div>
+        </div>
+
+        <div class="preco-card destaque fade-in">
+          <div class="preco-nome">Pack Memória</div>
+          <div class="preco-valor">R$ 219,90</div>
+          <div class="preco-desc">
+            • 15 fotos polaroid<br/>
+            • Ótimo pra ensaios<br/>
+            • Entrega presencial<br/>
+            • Revelação na hora
+          </div>
+        </div>
+
+        <div class="preco-card fade-in">
+          <div class="preco-nome">Pack Evento</div>
+          <div class="preco-valor">R$ 399,90</div>
+          <div class="preco-desc">
+            • 30 fotos polaroid<br/>
+            • Festas e celebrações<br/>
+            • Vou até o local<br/>
+            • Orçamentos especiais
+          </div>
+        </div>
+      </div>
+
+      <p style="text-align:center; margin-top:2.5rem; color:var(--dark-tan); font-size:0.9rem; font-family:'Playfair Display',serif; font-style:italic;">
+        * Fale comigo para orçamentos especiais e pacotes personalizados!
+      </p>
+    </div>
+  </section>
+
+  <!-- CONTATO -->
+  <section id="contato">
+    <div class="contato-inner">
+      <span class="section-label" style="display:block; text-align:center">✦ contato</span>
+      <h2 class="section-title">vamos criar<br/>juntos?</h2>
+
+      <div class="divider">
+        <div class="divider-line"></div>
+        <div class="divider-icon">✦</div>
+        <div class="divider-line"></div>
+      </div>
+
+      <p>
+        Quer encomendar suas polaroids, tirar dúvidas ou contratar para um evento?<br/>
+        Me chama! Respondo rápido. 📸
+      </p>
+
+      <div class="contato-btns">
+        <a class="btn-contato btn-wpp"
+           href="https://wa.me/55SEUNUMERO"
+           target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          WhatsApp
+        </a>
+
+        <a class="btn-contato btn-insta"
+           href="https://instagram.com/caradapolaroid_"
+           target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+          Instagram
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>feito com <span>♥</span> por caradapolaroid_ &nbsp;·&nbsp; © 2026</p>
+  </footer>
+
+  <script>
+    // Fade in on scroll
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => entry.target.classList.add('visible'), i * 80);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+    // Scroll suave nos links do nav
+    document.querySelectorAll('a[href^="#"]').forEach(link => {
+      link.addEventListener('click', e => {
+        e.preventDefault();
+        const target = document.querySelector(link.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+  </script>
+</body>
+</html>
